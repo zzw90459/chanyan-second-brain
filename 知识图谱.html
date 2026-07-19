@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>产品经理知识图谱 — 零售电商 × PM体系 × 商业思维</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#F0F2F5; --card-bg:#FFFFFF; --text-main:#111827; --text-muted:#6B7280;
+      --border:#E5E7EB; --accent:#1E88E5; --shadow:0 4px 20px rgba(0,0,0,0.08);
+    }
+    [data-theme="dark"] {
+      --bg:#0F1117; --card-bg:#1A1D27; --text-main:#F9FAFB; --text-muted:#9CA3AF;
+      --border:#2A2D3A; --accent:#3B82F6; --shadow:0 4px 24px rgba(0,0,0,0.4);
+    }
+    * { box-sizing:border-box; }
+    body { background:var(--bg); color:var(--text-main); display:flex; justify-content:center; padding:20px; font-family:'Noto Sans SC','Inter',sans-serif; margin:0; transition:background 0.3s ease; }
+    .page { background:var(--card-bg); border-radius:24px; padding:32px 24px; box-shadow:var(--shadow); width:100%; max-width:1800px; border:1px solid var(--border); transition:background 0.3s,border 0.3s; }
+    header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; flex-wrap:wrap; gap:16px; }
+    .title-group h1 { margin:0; font-size:28px; font-weight:900; letter-spacing:-0.02em; display:flex; align-items:center; gap:12px; }
+    .title-group h1::before { content:''; display:block; width:6px; height:32px; background:var(--accent); border-radius:3px; }
+    .title-group p { margin:6px 0 0 18px; color:var(--text-muted); font-size:14px; font-weight:500; }
+    .controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    button { font:600 12px 'Noto Sans SC','Inter',sans-serif; padding:8px 16px; border-radius:10px; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:6px; }
+    .btn-secondary { background:var(--card-bg); border:1px solid var(--border); color:var(--text-main); }
+    .btn-secondary:hover { background:var(--bg); border-color:var(--accent); }
+    .viewport { position:relative; overflow:auto; border:1px solid var(--border); border-radius:16px; background:#FAFBFC; min-height:600px; max-height:85vh; }
+    [data-theme="dark"] .viewport { background:#13161D; }
+    .mermaid { padding:20px; min-width:fit-content; }
+    .legend { display:flex; gap:16px; flex-wrap:wrap; margin-top:16px; padding:12px 16px; background:var(--bg); border-radius:12px; font-size:12px; align-items:center; }
+    .legend-item { display:flex; align-items:center; gap:6px; }
+    .legend-dot { width:12px; height:12px; border-radius:3px; }
+    @media print { .controls,.legend { display:none !important; } body { padding:0; background:#fff !important; } .page { box-shadow:none !important; border:none !important; max-width:100% !important; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="title-group">
+        <h1>🧠 产品经理知识图谱</h1>
+        <p>零售电商本质 · 京东商业模式 · PM四大角色 · 产品理念与商业思维 | 60+节点</p>
+      </div>
+      <div class="controls">
+        <button class="btn-secondary" onclick="toggleTheme()" id="theme-toggle">🌙 深色模式</button>
+        <button class="btn-secondary" onclick="exportSVG()">⬇ SVG</button>
+        <button class="btn-secondary" onclick="exportPNG()">⬇ PNG</button>
+      </div>
+    </header>
+
+    <div class="viewport" id="viewport">
+      <div class="mermaid" id="diagram-source">
+mindmap
+  root((产品经理<br>知识体系))
+    ::icon(fa fa-brain)
+    一：零售电商本质
+      需求
+        不是要什么 而是怎么决定要什么
+        消费决策系统
+          搜索
+          推荐
+          内容
+          社交
+        流量心智
+          决定用户想要什么
+          决定用户买到什么
+          决定用户体验确定性
+        谁在影响用户如何做决定
+      供给
+        三层结构
+          商品结构
+            卖什么 用户关注点
+          组织方式
+            平台对供给的控制力
+          成本结构
+            为什么这个价格 钱花在哪
+            谁决定价格 生产 营销 渠道
+        质量 + 库存
+          货品 品牌
+          组织 供应链
+        定价权
+          平台 品牌 工厂
+      履约
+        体验确定性
+        五层链路
+          库存分布
+          履约网络
+          交付体验
+          时效 服务
+          售后 增值
+        决定用户是否会下单
+      京东商业模式
+        自营驱动 + 开放平台
+          自营 强品质 强履约 正品心智
+          平台 扩SKU 规模效应
+        京东 = 供应链科技公司
+          物流能力 最核心壁垒
+            自建物流 仓+配+干线
+            亚洲一号 自动化仓储
+            最后一公里配送
+          供应链能力
+            预测需求
+            备货
+            分仓
+            配送
+            降低库存周转天数
+        商业本质
+          信任 + 效率 的交易机器
+          用重资产换用户信任和履约效率
+          自营背书 售后体系 早期关键作用
+    二：产品经理四大角色
+      角色一：需求洞察与判断者
+        核心价值
+          发现市场机会
+          理解用户需求
+          识别业务机会点
+        关键活动
+          用户研究与洞察
+          竞品分析
+          市场分析
+          商业模式分析
+          与业务共识
+        方法
+          找到用户的 真需求
+          竞争中评估优劣
+          市场细分和行业机会
+          完整商业思维
+      角色二：产品规划与设计者
+        核心价值
+          确定业务方向
+          转化为产品功能
+          平衡体验和技术可行性
+        规划体系
+          年度战略制定
+            战略承接
+            目标一致
+            数据支撑
+          季度战略解码
+            战略任务解码
+            项目立项
+          版本计划规划
+            产品组合
+            需求优先级
+            运营计划
+        流程
+          提出需求
+          产品规划
+          产品设计
+          评审会
+      角色三：项目协调与推进者
+        核心价值
+          确保产品开发按计划进行
+          技术与体验间找到最佳方案
+        关键活动
+          项目推进和协调
+          需求澄清
+          验收测试
+          发布上线
+      角色四：效果监控与优化者
+        核心价值
+          发现业务增长机会
+          提升用户体验 增强粘性
+          建立品牌信任
+        关键活动
+          数据多维度分析
+          产品价值及效果评估
+          用户反馈收集
+          迭代计划
+    三：产品理念与商业思维
+      京东产品理念
+        用户价值 作起点
+        商业和数据 做约束
+        生态共赢 实现长期增长
+      商业思维 经营思维
+        用户至上 用户认知
+        数据驱动 数据科学
+        赋能共赢 生态思维
+      成本 效率 体验
+        所有成功商业模式的驱动力
+        在充分竞争市场中
+          做到一点 可生存
+          做到两点 比较优秀
+          三点都做好 100%行业第一
+      增长公式
+        体验 + 创新
+        技术 + 算法 + 数据 + 算力
+        个体 → 产品 → 运营 → 流量
+        用户心智 ↔ 用户增长
+      供应链核心能力
+        预测 备货 分仓 配送
+        降低库存周转天数
+        提高履约确定性
+      资深PM画像
+        懂业务
+          理解体验 成本 效率
+        懂人性
+          重视人的欲望
+          相信 支持人的欲望
+        懂运营
+          用户运营
+          内容运营
+          流量运营
+        至少精通一类
+      PM能力层级 P1-P5
+        P1-P4
+          掌握基础分析
+          指导下收集需求
+          产品功能设计
+          敢尝试 新点子
+        P5
+          熟练分析
+          独立完成需求收集
+          独立完成模块设计
+          可估算 善倾听
+        P5+
+          资深PM画像
+          懂业务 懂人性 懂运营
+      核心链路方法论
+        中高端引导策略
+          搜索中高端词汇
+          引导价格偏好选择
+          差异化卖点凸显
+          高端榜单
+        用户体验长期坚持
+          好的商业模式让社会正向发展
+          让经济正向循环
+      Out of Scope
+        不做替代IM工具
+        不做通用AI聊天助手
+        不做项目管理工具
+        不做私有部署 初期
+  </div>
+    </div>
+
+    <div class="legend">
+      <span style="font-weight:600;margin-right:8px">📌 图例：</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#E74C3C"></div> 零售电商本质</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2980B9"></div> PM四大角色体系</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#27AE60"></div> 产品理念与商业思维</div>
+      <span style="margin-left:16px;color:var(--text-muted)">💡 提示：滚轮缩放 · 拖拽平移 · 右上角导出SVG/PNG · 右下角切换深色模式</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const _md = document.getElementById('diagram-source');
+    _md.dataset.source = _md.textContent.trim();
+
+    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      mindmap: {
+        useMaxWidth: false,
+        padding: 20,
+      },
+      themeVariables: {
+        fontFamily: "'Noto Sans SC', 'Inter', sans-serif",
+        fontSize: '14px',
+        primaryColor: '#FFFFFF',
+        primaryTextColor: '#1A1A1A',
+        lineColor: '#6B7280',
+        // Mindmap specific
+        mindmapPadding: 10,
+        nodeSpacing: 50,
+        levelSpacing: 180,
+      }
+    });
+
+    async function renderMindmap() {
+      try {
+        const { svg } = await mermaid.render('mindmap-main', _md.dataset.source);
+        _md.innerHTML = svg;
+      } catch (err) {
+        console.error('Render error:', err);
+        _md.innerHTML = `<div style="padding:24px;color:#EF4444;font-size:14px;">渲染错误: ${err.message || err}</div>`;
+      }
+    }
+
+    document.fonts.ready.then(() => renderMindmap());
+
+    window.toggleTheme = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.getElementById('theme-toggle').textContent = next === 'dark' ? '☀️ 浅色模式' : '🌙 深色模式';
+    };
+
+    window.exportSVG = function() {
+      const svg = document.querySelector('.mermaid svg'); if (!svg) return;
+      const clone = svg.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('width', '100%'); bg.setAttribute('height', '100%'); bg.setAttribute('fill', 'white');
+      clone.insertBefore(bg, clone.firstChild);
+      const blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '知识图谱.svg'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+
+    window.exportPNG = function() {
+      const svg = document.querySelector('.mermaid svg'); if (!svg) return;
+      const bb = svg.getBoundingClientRect();
+      const w = svg.viewBox.baseVal.width || bb.width || 3000;
+      const h = svg.viewBox.baseVal.height || bb.height || 2000;
+      const scale = 2;
+      const clone = svg.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', w); clone.setAttribute('height', h);
+      const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('width', '100%'); bg.setAttribute('height', '100%'); bg.setAttribute('fill', 'white');
+      clone.insertBefore(bg, clone.firstChild);
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml;charset=utf-8' }));
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale;
+        const ctx = c.getContext('2d'); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0);
+        const a = document.createElement('a'); a.download = '知识图谱.png'; a.href = c.toDataURL('image/png'); a.click();
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    };
+
+    // Zoom with mouse wheel
+    const vp = document.getElementById('viewport');
+    let scale = 1;
+    vp.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      scale = Math.min(5, Math.max(0.3, scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
+      document.querySelector('.mermaid svg').style.transform = `scale(${scale})`;
+      document.querySelector('.mermaid svg').style.transformOrigin = '0 0';
+    }, { passive: false });
+  </script>
+</body>
+</html>
