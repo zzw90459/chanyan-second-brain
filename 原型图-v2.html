@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产研协作第二大脑 - 原型图 V2（会后修订）</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#f0f2f5; color:#1a1a2e; }
+:root { --green:#52c41a; --yellow:#faad14; --red:#ff4d4f; --blue:#1677ff; --purple:#722ed1; --bg:#f0f2f5; --card:#fff; --border:#e8e8e8; --text:#1a1a2e; --text-secondary:#8c8c8c; --shadow:0 1px 3px rgba(0,0,0,0.08); }
+
+.app { max-width:1440px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+.header { background:#fff; border-bottom:1px solid var(--border); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.header-left { display:flex; align-items:center; gap:16px; }
+.logo { font-size:18px; font-weight:700; color:var(--blue); }
+.header-nav { display:flex; gap:4px; margin-left:32px; }
+.header-nav a { padding:8px 16px; border-radius:6px; text-decoration:none; color:var(--text); font-size:14px; }
+.header-nav a:hover { background:#f5f5f5; }
+.header-nav a.active { background:#e6f4ff; color:var(--blue); font-weight:500; }
+.header-right { display:flex; align-items:center; gap:12px; font-size:14px; color:var(--text-secondary); }
+
+.main { flex:1; padding:24px; overflow-y:auto; }
+.page { display:none; }
+.page.active { display:block; }
+
+/* Proto tabs */
+.proto-tabs { position:fixed; bottom:0; left:0; right:0; background:#1a1a2e; z-index:1000; padding:8px 16px; display:flex; gap:6px; overflow-x:auto; }
+.proto-tabs button { padding:6px 12px; border:1px solid rgba(255,255,255,0.2); background:transparent; color:#aaa; border-radius:4px; cursor:pointer; font-size:12px; white-space:nowrap; }
+.proto-tabs button:hover { color:#fff; border-color:rgba(255,255,255,0.5); }
+.proto-tabs button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+
+.card { background:var(--card); border-radius:8px; border:1px solid var(--border); box-shadow:var(--shadow); }
+.card-header { padding:16px 20px; border-bottom:1px solid var(--border); font-weight:600; font-size:15px; display:flex; align-items:center; justify-content:space-between; }
+.card-body { padding:20px; }
+
+/* Badges */
+.badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:10px; font-size:12px; font-weight:500; }
+.badge-green { background:#f6ffed; color:var(--green); border:1px solid #b7eb8f; }
+.badge-yellow { background:#fffbe6; color:#d48806; border:1px solid #ffe58f; }
+.badge-red { background:#fff2f0; color:var(--red); border:1px solid #ffccc7; }
+.badge-blue { background:#e6f4ff; color:var(--blue); border:1px solid #91caff; }
+.badge-gray { background:#fafafa; color:#8c8c8c; border:1px solid #d9d9d9; }
+
+/* Temp Bar */
+.temp-bar { display:flex; border-radius:8px; overflow:hidden; height:40px; margin-bottom:12px; }
+.temp-segment { flex:1; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:500; color:#fff; }
+.temp-segment.green { background:var(--green); }
+.temp-segment.yellow { background:var(--yellow); }
+.temp-segment.red { background:var(--red); }
+
+/* Stat cards */
+.stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+.stat-card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px 20px; }
+.stat-label { font-size:12px; color:var(--text-secondary); margin-bottom:4px; }
+.stat-value { font-size:28px; font-weight:700; }
+.stat-change { font-size:12px; margin-top:4px; }
+
+/* Tables */
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; padding:10px 12px; background:#fafafa; color:var(--text-secondary); font-weight:500; border-bottom:1px solid var(--border); }
+td { padding:10px 12px; border-bottom:1px solid var(--border); }
+tr:hover td { background:#fafafa; }
+tr.selected td { background:#e6f4ff !important; border-left:3px solid var(--blue); }
+
+/* === NEW: Demand list with expand === */
+.demand-row { cursor:pointer; transition:all 0.15s; }
+.demand-row:hover { background:#f5f5f5; }
+.demand-row.expanded td { background:#e6f4ff; border-left:3px solid var(--blue); }
+.expand-icon { display:inline-block; transition:transform 0.2s; font-size:10px; }
+.expanded .expand-icon { transform:rotate(90deg); }
+
+/* === NEW: Detail panel below demand === */
+.detail-panel { display:none; background:#fafbfd; border-left:3px solid var(--blue); padding:16px 20px; margin:0; }
+.detail-panel.show { display:block; }
+
+/* === NEW: Guidance text when no demand selected === */
+.guidance-box { display:flex; align-items:center; justify-content:center; min-height:300px; border:2px dashed var(--border); border-radius:12px; flex-direction:column; gap:12px; color:var(--text-secondary); }
+.guidance-icon { font-size:48px; opacity:0.3; }
+
+/* Timeline */
+.timeline { padding:20px 0; position:relative; }
+.timeline::before { content:''; position:absolute; left:24px; top:0; bottom:0; width:2px; background:#e8e8e8; }
+.tl-node { display:flex; gap:16px; padding:12px 0; position:relative; }
+.tl-dot { width:12px; height:12px; border-radius:50%; background:var(--blue); border:2px solid #fff; box-shadow:0 0 0 2px var(--blue); flex-shrink:0; margin-top:4px; margin-left:19px; z-index:1; }
+.tl-dot.decision { background:var(--purple); box-shadow:0 0 0 2px var(--purple); }
+.tl-dot.document { background:#13c2c2; box-shadow:0 0 0 2px #13c2c2; }
+.tl-dot.meeting { background:var(--yellow); box-shadow:0 0 0 2px var(--yellow); }
+.tl-content { flex:1; background:#fafafa; border-radius:8px; padding:12px 16px; }
+.tl-time { font-size:12px; color:var(--text-secondary); margin-bottom:4px; }
+.tl-title { font-weight:600; font-size:14px; margin-bottom:4px; }
+.tl-meta { font-size:12px; color:var(--text-secondary); }
+.tl-summary { font-size:13px; margin-top:6px; color:#555; line-height:1.5; }
+
+/* Challenge Grid */
+.challenge-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.challenge-col { display:flex; flex-direction:column; gap:8px; }
+.challenge-col-header { font-weight:600; font-size:13px; padding:8px 12px; border-radius:6px; text-align:center; margin-bottom:4px; }
+.challenge-card { background:#fff; border:1px solid var(--border); border-radius:6px; padding:10px 12px; font-size:12px; line-height:1.5; }
+
+/* Quadrant */
+.quadrant { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.quad-box { border-radius:8px; padding:16px; }
+.quad-box.green { background:#f6ffed; border:1px solid #b7eb8f; }
+.quad-box.red { background:#fff2f0; border:1px solid #ffccc7; }
+.quad-box.yellow { background:#fffbe6; border:1px solid #ffe58f; }
+.quad-box.gray { background:#f5f5f5; border:1px solid #d9d9d9; }
+.quad-box h4 { font-size:14px; margin-bottom:8px; }
+.quad-box ul { list-style:none; font-size:13px; }
+.quad-box li { padding:4px 0; border-bottom:1px solid rgba(0,0,0,0.04); }
+
+/* Form elements */
+label { display:block; font-size:13px; font-weight:500; margin-bottom:6px; color:var(--text); }
+textarea,input[type="text"],select { width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:6px; font-size:13px; font-family:inherit; resize:vertical; }
+textarea:focus,input:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 2px rgba(22,119,255,0.15); }
+.btn { padding:8px 20px; border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; border:none; transition:all 0.2s; }
+.btn-primary { background:var(--blue); color:#fff; }
+.btn-primary:hover { background:#4096ff; }
+.btn-default { background:#fff; border:1px solid var(--border); color:var(--text); }
+.btn-default:hover { border-color:var(--blue); color:var(--blue); }
+.btn-sm { padding:4px 10px; font-size:12px; }
+.btn-danger { background:var(--red); color:#fff; }
+
+.notif-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:4px; }
+.notif-dot.warn { background:var(--yellow); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* Upload zone */
+.upload-zone { border:2px dashed var(--border); border-radius:8px; padding:40px; text-align:center; cursor:pointer; transition:all 0.2s; }
+.upload-zone:hover { border-color:var(--blue); background:#fafcff; }
+.upload-zone .icon { font-size:36px; margin-bottom:8px; }
+.upload-zone .hint { font-size:12px; color:var(--text-secondary); margin-top:4px; }
+
+.report-section { margin-bottom:24px; }
+.report-section h3 { font-size:16px; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+
+.setup-step { display:flex; gap:16px; padding:16px; border:1px solid var(--border); border-radius:8px; margin-bottom:12px; align-items:start; }
+.setup-step-num { width:32px; height:32px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; flex-shrink:0; }
+
+/* === UPDATED: Tag/badge for modification marks === */
+.tag-new { background:#fff7e6; color:#d46b08; border:1px solid #ffd591; font-size:11px; padding:1px 6px; border-radius:3px; margin-left:4px; }
+
+@media (max-width:768px) {
+  .stat-row { grid-template-columns:repeat(2,1fr); }
+  .challenge-grid { grid-template-columns:1fr; }
+  .quadrant { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <div class="header-left">
+      <span class="logo">🧠 产研协作第二大脑</span>
+      <nav class="header-nav">
+        <a href="#" class="active">迭代全景</a>
+        <a href="#">AI预演室</a>
+        <a href="#">共识检测</a>
+        <a href="#">体温看板</a>
+        <a href="#">协作诊断</a>
+        <a href="#">复盘报告</a>
+        <a href="#">设置</a>
+      </nav>
+    </div>
+    <div class="header-right"><span>📅 迭代 #12</span><span>👤 张产品</span></div>
+  </header>
+
+<div class="main">
+
+<!-- ==================== PAGE 1: 迭代全景 + 需求展开（核心改动） ==================== -->
+<div class="page active" id="page1">
+
+  <!-- Temperature Bar -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-body" style="padding:16px 20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span style="font-size:12px;color:var(--text-secondary);font-weight:600">📊 迭代体温 · 基于行为信号自动评估 <span class="tag-new">含行云数据</span></span>
+        <span style="font-size:12px;color:var(--text-secondary)">🕐 更新于 2分钟前</span>
+      </div>
+      <div class="temp-bar">
+        <div class="temp-segment green" style="flex:5">🟢 8个需求 正常</div>
+        <div class="temp-segment yellow" style="flex:2">🟡 2个需求 需关注</div>
+        <div class="temp-segment red" style="flex:1">🔴 1个需求 需介入</div>
+      </div>
+      <div style="font-size:13px;color:#555;background:#fffbe6;padding:8px 12px;border-radius:6px;margin-top:8px">
+        ⚠️ <strong>关注：</strong>「支付流程优化」已5天无群聊讨论，PRD超过7天无更新。「用户权限改造」变更频率异常（近3天变更4次）。行云部署状态：2个服务待更新。
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-label">📋 迭代需求总数</div><div class="stat-value">11</div><div class="stat-change" style="color:var(--green)">↑ 8个正常推进</div></div>
+    <div class="stat-card"><div class="stat-label">📈 决策轨迹完整度</div><div class="stat-value">82%</div><div class="stat-change" style="color:var(--green)">↑ 较上周 +5%</div></div>
+    <div class="stat-card"><div class="stat-label">⏱️ 平均交付周期</div><div class="stat-value">7.3<span style="font-size:14px">天</span></div><div class="stat-change" style="color:var(--red)">↓ +1.2天</div></div>
+    <div class="stat-card"><div class="stat-label">🔄 需求变更率</div><div class="stat-value">18%</div><div class="stat-change" style="color:var(--green)">↓ -8%</div></div>
+  </div>
+
+  <!-- === UPDATED: Demand list with inline expand === -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <span>📋 需求列表 — 迭代 #12（点击展开详情）</span>
+      <div style="display:flex;gap:8px">
+        <select style="width:auto;padding:6px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">
+          <option>全部状态</option><option>正常</option><option>需关注</option><option>需介入</option>
+        </select>
+        <input placeholder="搜索需求..." style="width:180px;padding:6px 12px;font-size:12px">
+      </div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <table>
+        <thead><tr>
+          <th style="width:30px"></th><th style="width:30px"></th><th>需求名称</th><th>状态</th><th>负责人</th><th>轨迹完整度</th><th>体温</th><th>最近动态</th><th>共识</th><th>预演</th><th>PRD</th>
+        </tr></thead>
+        <tbody>
+          <!-- Demand 1 -->
+          <tr class="demand-row" onclick="toggleDemand(this,'detail1')">
+            <td><span class="notif-dot" style="background:var(--green)"></span></td>
+            <td><span class="expand-icon">▶</span></td>
+            <td><strong>用户登录流程优化</strong></td>
+            <td>开发中</td><td>李研发</td>
+            <td><span class="badge badge-green">92%</span></td>
+            <td><span class="badge badge-green">正常</span></td>
+            <td>2小时前</td>
+            <td><span class="badge badge-green">已对齐</span></td>
+            <td><span class="badge badge-blue">已完成</span></td>
+            <td><a href="#" onclick="event.stopPropagation()" style="color:var(--blue);font-size:12px">📄 PRD</a></td>
+          </tr>
+          <tr id="detail1" class="detail-panel"><td colspan="12">
+            <div style="display:flex;gap:20px">
+              <div style="flex:2">
+                <div style="font-weight:600;font-size:14px;margin-bottom:8px">📋 需求决策时间线</div>
+                <div class="timeline" style="padding:10px 0">
+                  <div class="tl-node"><div class="tl-dot"></div><div class="tl-content"><div class="tl-time">07-01 10:23</div><div class="tl-title">📝 需求创建</div><div class="tl-meta">来源：TAPD · 创建人：张产品</div></div></div>
+                  <div class="tl-node"><div class="tl-dot document"></div><div class="tl-content"><div class="tl-time">07-03 15:40</div><div class="tl-title">📄 PRD v1 发布</div><div class="tl-meta">来源：腾讯文档 · <a href="#" style="color:var(--blue)">查看PRD →</a></div></div></div>
+                  <div class="tl-node"><div class="tl-dot meeting"></div><div class="tl-content"><div class="tl-time">07-05 14:00</div><div class="tl-title">🎙️ 需求评审会</div><div class="tl-meta">参与人：张产品、李研发</div></div></div>
+                  <div class="tl-node"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-content"><div class="tl-time">07-12 09:00</div><div class="tl-title">💻 开发中</div><div class="tl-meta">当前状态：正常推进 | 行云部署：v2.1.0 已上线测试环境</div></div></div>
+                </div>
+                <!-- Data import inline -->
+                <div style="margin-top:12px;padding:12px;background:#fafafa;border-radius:8px;border:1px solid var(--border)">
+                  <div style="font-weight:600;font-size:13px;margin-bottom:8px">📤 补充数据到此需求 <span class="tag-new">新</span></div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-sm btn-default">📎 上传京me聊天记录</button>
+                    <button class="btn btn-sm btn-default">📄 上传PRD文档</button>
+                    <button class="btn btn-sm btn-default">📝 粘贴会议纪要</button>
+                    <button class="btn btn-sm btn-default">✏️ 手动补充节点</button>
+                  </div>
+                </div>
+              </div>
+              <div style="flex:1;font-size:13px;line-height:2">
+                <div style="font-weight:600;margin-bottom:8px">📊 需求摘要</div>
+                <div>关联群聊：「登录优化群」(23条)</div>
+                <div>PRD版本：v1 · v2</div>
+                <div>涉及会议：2次</div>
+                <div>决策变更：1次</div>
+                <div>参与方：产品×2、研发×3</div>
+                <div style="margin-top:8px"><span class="badge badge-blue"><a href="#" style="color:var(--blue)">📄 打开PRD文档 →</a></span></div>
+                <div style="margin-top:8px">
+                  <button class="btn btn-sm btn-primary" onclick="switchPage('page3')">🤖 进入AI预演</button>
+                  <button class="btn btn-sm btn-default" style="margin-left:4px" onclick="switchPage('page4')">🔍 共识检测</button>
+                </div>
+              </div>
+            </div>
+          </td></tr>
+
+          <!-- Demand 2 -->
+          <tr class="demand-row" onclick="toggleDemand(this,'detail2')">
+            <td><span class="notif-dot warn"></span></td>
+            <td><span class="expand-icon">▶</span></td>
+            <td><strong>支付流程优化</strong></td>
+            <td>技术方案</td><td>王研发</td>
+            <td><span class="badge badge-yellow">67%</span></td>
+            <td><span class="badge badge-yellow">需关注</span></td>
+            <td>5天前 <span class="notif-dot warn"></span></td>
+            <td><span class="badge badge-yellow">模糊</span></td>
+            <td><span class="badge badge-gray">未进行</span></td>
+            <td><a href="#" onclick="event.stopPropagation()" style="color:var(--blue);font-size:12px">📄 PRD</a></td>
+          </tr>
+          <tr id="detail2" class="detail-panel"><td colspan="12">
+            <div style="display:flex;gap:20px">
+              <div style="flex:2">
+                <div style="font-weight:600;font-size:14px;margin-bottom:8px">📋 需求决策时间线</div>
+                <div class="timeline" style="padding:10px 0">
+                  <div class="tl-node"><div class="tl-dot"></div><div class="tl-content"><div class="tl-time">07-01 10:23</div><div class="tl-title">📝 需求创建</div></div></div>
+                  <div class="tl-node"><div class="tl-dot document"></div><div class="tl-content"><div class="tl-time">07-03 15:40</div><div class="tl-title">📄 PRD v1 发布</div><div class="tl-meta"><a href="#" style="color:var(--blue)">查看PRD →</a></div></div></div>
+                  <div class="tl-node"><div class="tl-dot meeting"></div><div class="tl-content"><div class="tl-time">07-05 14:00</div><div class="tl-title">🎙️ 需求评审会</div><div class="tl-meta">结论：分渠道优化。⚠️ 共识检测：模糊表达</div></div></div>
+                  <div class="tl-node"><div class="tl-dot decision"></div><div class="tl-content"><div class="tl-time">07-08 09:15</div><div class="tl-title">🔑 方案变更</div><div class="tl-meta">统一收银台 → 分渠道优化</div></div></div>
+                  <div class="tl-node"><div class="tl-dot" style="background:var(--yellow)"></div><div class="tl-content"><div class="tl-time" style="color:var(--yellow)">⚠️ 已沉默5天</div><div class="tl-title">⏳ 等待技术方案</div><div class="tl-meta">预警：研发侧无响应 | 行云：未关联部署</div></div></div>
+                </div>
+                <div style="margin-top:12px;padding:12px;background:#fafafa;border-radius:8px;border:1px solid var(--border)">
+                  <div style="font-weight:600;font-size:13px;margin-bottom:8px">📤 补充数据</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-sm btn-default">📎 上传聊天记录</button>
+                    <button class="btn btn-sm btn-default">📄 上传PRD</button>
+                    <button class="btn btn-sm btn-default">📝 粘贴会议纪要</button>
+                  </div>
+                </div>
+              </div>
+              <div style="flex:1;font-size:13px;line-height:2">
+                <div style="font-weight:600;margin-bottom:8px">📊 需求摘要</div>
+                <div>关联群聊：「支付体验优化」(45条)</div>
+                <div>PRD版本：v1 → v2</div>
+                <div>涉及会议：2次 · 决策变更：1次</div>
+                <div style="margin-top:8px"><span class="badge badge-blue"><a href="#" style="color:var(--blue)">📄 打开PRD →</a></span></div>
+                <div style="margin-top:8px">
+                  <button class="btn btn-sm btn-primary" onclick="switchPage('page3')">🤖 AI预演</button>
+                  <button class="btn btn-sm btn-default" style="margin-left:4px" onclick="switchPage('page4')">🔍 共识检测</button>
+                </div>
+              </div>
+            </div>
+          </td></tr>
+
+          <!-- Demand 3 - RED, expanded by default -->
+          <tr class="demand-row" onclick="toggleDemand(this,'detail3')">
+            <td><span class="notif-dot" style="background:var(--red)"></span></td>
+            <td><span class="expand-icon">▶</span></td>
+            <td><strong>用户权限改造</strong></td>
+            <td>需求评审</td><td>张产品</td>
+            <td><span class="badge badge-red">45%</span></td>
+            <td><span class="badge badge-red">需介入</span></td>
+            <td>1天前（变更4次）</td>
+            <td><span class="badge badge-red">分歧</span></td>
+            <td><span class="badge badge-blue">已完成</span></td>
+            <td><a href="#" onclick="event.stopPropagation()" style="color:var(--blue);font-size:12px">📄 PRD</a></td>
+          </tr>
+          <tr id="detail3" class="detail-panel"><td colspan="12">
+            <div style="display:flex;gap:20px">
+              <div style="flex:2">
+                <div style="font-weight:600;font-size:14px;margin-bottom:8px">📋 需求决策时间线</div>
+                <div style="padding:10px;background:#fff2f0;border-radius:8px;margin-bottom:12px;font-size:13px">
+                  ⚠️ <strong>异常预警：</strong>近3天变更4次，需求范围不稳定。建议PM紧急对齐。行云部署状态：无关联。
+                </div>
+                <div class="timeline" style="padding:10px 0">
+                  <div class="tl-node"><div class="tl-dot"></div><div class="tl-content"><div class="tl-time">07-02</div><div class="tl-title">📝 需求创建</div></div></div>
+                  <div class="tl-node"><div class="tl-dot decision"></div><div class="tl-content"><div class="tl-time">07-06</div><div class="tl-title">🔑 权限模型变更 #1</div></div></div>
+                  <div class="tl-node"><div class="tl-dot decision"></div><div class="tl-content"><div class="tl-time">07-08</div><div class="tl-title">🔑 范围变更 #2</div></div></div>
+                  <div class="tl-node"><div class="tl-dot decision"></div><div class="tl-content"><div class="tl-time">07-09</div><div class="tl-title">🔑 方案变更 #3</div></div></div>
+                  <div class="tl-node"><div class="tl-dot decision"></div><div class="tl-content"><div class="tl-time" style="color:var(--red)">07-10 ⚠️</div><div class="tl-title">🔑 范围变更 #4</div></div></div>
+                </div>
+              </div>
+              <div style="flex:1;font-size:13px;line-height:2">
+                <div style="font-weight:600;margin-bottom:8px">📊 需求摘要</div>
+                <div>关联群聊：3个群 · PRD：v1→v4</div>
+                <div>变更次数：4次（异常）</div>
+                <div style="margin-top:8px">
+                  <button class="btn btn-sm btn-primary" onclick="switchPage('page3')">🤖 AI预演</button>
+                </div>
+              </div>
+            </div>
+          </td></tr>
+
+          <!-- Demand 4 -->
+          <tr class="demand-row" onclick="toggleDemand(this,'detail4')">
+            <td><span class="notif-dot" style="background:var(--green)"></span></td>
+            <td><span class="expand-icon">▶</span></td>
+            <td><strong>消息推送模块</strong></td><td>测试中</td><td>赵测试</td>
+            <td><span class="badge badge-green">95%</span></td><td><span class="badge badge-green">正常</span></td><td>1小时前</td>
+            <td><span class="badge badge-green">已对齐</span></td><td><span class="badge badge-blue">已完成</span></td>
+            <td><span style="font-size:12px;color:var(--text-secondary)">—</span></td>
+          </tr>
+          <tr id="detail4" class="detail-panel"><td colspan="12">
+            <div style="padding:20px;text-align:center;color:var(--text-secondary)">消息推送模块 · 详细时间线（测试通过，等待上线）</div>
+          </td></tr>
+
+          <!-- Demand 5 -->
+          <tr class="demand-row" onclick="toggleDemand(this,'detail5')">
+            <td><span class="notif-dot" style="background:var(--green)"></span></td>
+            <td><span class="expand-icon">▶</span></td>
+            <td><strong>数据看板重构</strong></td><td>开发中</td><td>陈研发</td>
+            <td><span class="badge badge-green">88%</span></td><td><span class="badge badge-green">正常</span></td><td>3小时前</td>
+            <td><span class="badge badge-green">已对齐</span></td><td><span class="badge badge-purple">进行中</span></td>
+            <td><a href="#" onclick="event.stopPropagation()" style="color:var(--blue);font-size:12px">📄 PRD</a></td>
+          </tr>
+          <tr id="detail5" class="detail-panel"><td colspan="12">
+            <div style="padding:20px;text-align:center;color:var(--text-secondary)">数据看板重构 · 详细时间线</div>
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Guidance: shown when no demand selected -->
+  <div class="card" id="guidanceBox">
+    <div class="card-body">
+      <div class="guidance-box">
+        <div class="guidance-icon">👆</div>
+        <div style="font-size:16px;font-weight:500">请从需求列表中选择一项需求</div>
+        <div style="font-size:13px;color:var(--text-secondary)">点击需求行展开查看完整决策时间线、PRD链接和操作入口</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Health Summary -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-header">🏥 协作健康度摘要</div>
+    <div class="card-body">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:8px;background:#fafafa;border:1px solid var(--border);margin-bottom:12px">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--yellow)"></div>
+        <span style="font-weight:500">协作健康度：需关注</span>
+        <span style="font-size:13px;color:var(--text-secondary)">需求评审环节平均耗时较上迭代增加2天 | 行云部署：2个服务待更新</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font-size:13px">
+        <div><strong style="color:var(--green)">👍 做得好：</strong>群聊响应速度提升15%</div>
+        <div><strong style="color:var(--yellow)">⚠️ 需关注：</strong>2个需求卡在评审>4天</div>
+        <div><strong style="color:var(--blue)">💡 建议：</strong>「支付流程优化」本周安排对齐会</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === NEW: Iteration End → Trigger Retrospective === -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-header">
+      <span>🏁 迭代结束确认</span>
+      <span class="tag-new">新</span>
+    </div>
+    <div class="card-body">
+      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">
+        迭代 #12 计划结束日期：2026-07-18。所有需求已上线且产品验收通过后，可手动触发复盘报告生成。
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="btn btn-primary" onclick="switchPage('page7')">📋 生成迭代复盘报告</button>
+        <span style="font-size:12px;color:var(--text-secondary)">触发条件：需求上线 + 产品验收通过</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== PAGE 3: AI预演室 ==================== -->
+<div class="page" id="page3">
+  <div style="display:flex;gap:20px;height:calc(100vh - 160px)">
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="flex:1;display:flex;flex-direction:column">
+        <div class="card-header"><span>📝 方案输入</span><span class="badge badge-blue">MVP</span></div>
+        <div class="card-body" style="flex:1;display:flex;flex-direction:column">
+          <div style="margin-bottom:8px"><label>需求名称</label><input type="text" value="支付流程优化"></div>
+          <div style="flex:1;display:flex;flex-direction:column;margin-bottom:8px">
+            <label>方案内容</label>
+            <textarea style="flex:1;min-height:200px" placeholder="粘贴PRD或方案描述...">## 需求背景
+支付流程转化率67%，目标提升至80%。
+
+## 方案描述
+针对微信支付渠道优化：简化步骤从3步→1步，增加loading动画，失败自动切换备用渠道。
+
+## 验收标准
+1. 支付完成 < 3秒
+2. 失败率 < 0.5%
+3. 无需手动选择支付方式</textarea>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:12px;font-size:15px">🚀 开始AI预演（预计15秒）</button>
+        </div>
+      </div>
+    </div>
+    <div style="flex:2;display:flex;flex-direction:column">
+      <div class="card" style="flex:1">
+        <div class="card-header"><span>🎯 AI多视角质疑卡片</span><span style="font-size:12px;color:var(--text-secondary)">共 14 张</span></div>
+        <div class="card-body" style="overflow-y:auto">
+          <div class="challenge-grid">
+            <div class="challenge-col">
+              <div class="challenge-col-header" style="background:#fff2f0;color:#cf1322">👔 老板视角</div>
+              <div class="challenge-card"><div>仅优化微信支付，支付宝用户体验差异如何解释？</div><div style="font-size:11px;margin-top:6px"><span class="badge badge-red">高风险</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary">已处理</button><button class="btn btn-sm btn-default">待跟进</button></div></div>
+              <div class="challenge-card"><div>ROI预估？投入2周的GMV增量？</div><div style="font-size:11px;margin-top:6px"><span class="badge badge-yellow">中风险</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-default">待跟进</button></div></div>
+            </div>
+            <div class="challenge-col">
+              <div class="challenge-col-header" style="background:#e6f4ff;color:#0958d9">💻 研发视角</div>
+              <div class="challenge-card"><div>失败自动切换备用渠道——跨支付渠道切换目前技术上不支持。</div><div style="font-size:11px;margin-top:6px"><span class="badge badge-red">高风险</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary">已处理</button></div></div>
+              <div class="challenge-card"><div>收银台前端改动影响所有支付方式，回归测试范围需明确。</div><div style="font-size:11px;margin-top:6px"><span class="badge badge-yellow">中风险</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-default">待跟进</button></div></div>
+            </div>
+            <div class="challenge-col">
+              <div class="challenge-col-header" style="background:#f6ffed;color:#389e0d">📊 运营视角</div>
+              <div class="challenge-card"><div>上线后如何验证效果？对比实验怎么做？</div><div style="font-size:11px;margin-top:6px"><span class="badge badge-yellow">中风险</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary">已处理</button></div></div>
+              <div class="challenge-card"><div>如果数据反而下降，回滚方案是什么？</div><div style="font-size:11px;margin-top:6px"><span class="badge badge-red">高风险</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-default">待跟进</button></div></div>
+            </div>
+            <div class="challenge-col">
+              <div class="challenge-col-header" style="background:#fffbe6;color:#d48806">⚠️ 风险视角</div>
+              <div class="challenge-card"><div>支付是核心链路，新方案Bug直接影响GMV。灰度方案？</div><div style="font-size:11px;margin-top:6px"><span class="badge badge-red">高风险</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary">已处理</button></div></div>
+              <div class="challenge-card"><div>简化到1步——是否跳过金额确认？合规风险？</div><div style="font-size:11px;margin-top:6px"><span class="badge badge-red">高风险</span></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm btn-default">待跟进</button></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-default">📋 导出预演报告</button>
+        <button class="btn btn-primary">📤 分享到评审群</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 4: AI共识检测（更新：支持上传会议纪要） ==================== -->
+<div class="page" id="page4">
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <span>📝 输入讨论内容</span>
+      <span class="tag-new">支持上传会议纪要文件</span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:12px">
+        <div style="flex:1">
+          <label>方式一：粘贴讨论文本</label>
+          <textarea style="height:100px" placeholder="粘贴群聊记录或会议转录文本...">【支付流程优化需求讨论 — 2026-07-05 评审会】
+
+张产品：简化步骤3步→1步。
+王研发：1步的话确认金额要保留吗？合规上可能有问题。
+张产品：改成支付完成后展示确认页。
+李架构师：风控接口P99延迟800ms，会拖慢速度。
+张产品：风控还是要的。但800ms能优化吗？
+王研发：不在本迭代范围。先接上后续优化？
+李架构师：先接上，但风险要记录。
+张产品：确认：1步+完成后确认+风控接入。还有问题吗？</textarea>
+        </div>
+        <div style="flex:1">
+          <label>方式二：上传文件 <span class="tag-new">新</span></label>
+          <div class="upload-zone" style="padding:24px">
+            <div class="icon">📁</div>
+            <div style="font-size:14px;font-weight:500">点击上传或拖拽文件</div>
+            <div class="hint">支持：.txt / .md / 慧记导出的会议纪要 / 京me聊天记录导出文件</div>
+          </div>
+          <div style="margin-top:8px;font-size:12px;color:var(--text-secondary)">💡 暂不支持视频会议录像，需通过慧记转文字后上传</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+        <button class="btn btn-default">📎 从京me群聊导入</button>
+        <button class="btn btn-primary">🔍 检测共识</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quadrant result -->
+  <div class="card">
+    <div class="card-header"><span>📊 共识检测结果</span><span style="font-size:12px;color:var(--text-secondary)">检测耗时 2.3秒 | AI置信度 87%</span></div>
+    <div class="card-body">
+      <div class="quadrant">
+        <div class="quad-box green">
+          <h4>🟢 已达成共识 (3项)</h4>
+          <ul>
+            <li>✅ 方案采用1步支付简化流程</li>
+            <li>✅ 支付完成后展示金额确认页</li>
+            <li>✅ 风控系统纳入需求范围</li>
+          </ul>
+        </div>
+        <div class="quad-box red">
+          <h4>🔴 未解决分歧 (0项)</h4>
+          <ul><li style="color:var(--text-secondary)">本次讨论未检测到明确分歧</li></ul>
+        </div>
+        <div class="quad-box yellow">
+          <h4>🟡 模糊表达 (1项)</h4>
+          <ul>
+            <li>⚡ <strong>风控接口性能优化：</strong>王研发表示「不在本迭代范围」，李架构师回复「先接上但风险要记录」——暗示内心仍有顾虑。</li>
+          </ul>
+          <div style="margin-top:8px;padding:8px;background:#fff;border-radius:4px;font-size:12px">
+            💡 <strong>AI建议：</strong>将「风控接口优化」记录为技术债，明确放入下迭代或设定SLA接受标准。
+          </div>
+        </div>
+        <div class="quad-box gray">
+          <h4>⚪ 待确定问题 (1项)</h4>
+          <ul>
+            <li>❓ <strong>1步支付 + 合规：</strong>「完成后确认页」的具体交互未明确——是否满足合规的「用户知情确认」要求？</li>
+          </ul>
+          <div style="margin-top:8px;padding:8px;background:#fff;border-radius:4px;font-size:12px">
+            💡 <strong>AI建议：</strong>建议PM补充交互原型，技术评审前与法务确认合规性。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 5: 体温实时看板（含行云数据） ==================== -->
+<div class="page" id="page5">
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-label">🌡️ 当前体温</div><div class="stat-value" style="color:var(--yellow)">🟡</div><div class="stat-change">2需关注 / 1需介入</div></div>
+    <div class="stat-card"><div class="stat-label">💬 本周讨论密度</div><div class="stat-value">347<span style="font-size:14px">条</span></div><div class="stat-change" style="color:var(--green)">↑ +12%</div></div>
+    <div class="stat-card"><div class="stat-label">📄 文档更新频率</div><div class="stat-value">2.1<span style="font-size:14px">次/周</span></div><div class="stat-change" style="color:var(--red)">↓ -0.5</div></div>
+    <div class="stat-card"><div class="stat-label">⏱️ 平均响应时间</div><div class="stat-value">3.2<span style="font-size:14px">h</span></div><div class="stat-change" style="color:var(--green)">↑ -1.1h</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card">
+      <div class="card-header">📈 需求活跃度趋势</div>
+      <div class="card-body">
+        <div style="height:200px;background:linear-gradient(180deg,#e6f4ff,#fff);border-radius:8px;display:flex;align-items:flex-end;justify-content:space-around;padding:20px">
+          <div style="text-align:center"><div style="width:40px;height:80px;background:var(--green);border-radius:4px 4px 0 0"></div><span style="font-size:11px">周一</span></div>
+          <div style="text-align:center"><div style="width:40px;height:110px;background:var(--green);border-radius:4px 4px 0 0"></div><span style="font-size:11px">周二</span></div>
+          <div style="text-align:center"><div style="width:40px;height:95px;background:var(--yellow);border-radius:4px 4px 0 0"></div><span style="font-size:11px">周三</span></div>
+          <div style="text-align:center"><div style="width:40px;height:45px;background:var(--yellow);border-radius:4px 4px 0 0"></div><span style="font-size:11px">周四</span></div>
+          <div style="text-align:center"><div style="width:40px;height:30px;background:var(--red);border-radius:4px 4px 0 0"></div><span style="font-size:11px">周五</span></div>
+          <div style="text-align:center"><div style="width:40px;height:60px;background:var(--yellow);border-radius:4px 4px 0 0"></div><span style="font-size:11px">周六</span></div>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:8px">📊 柱状图：每日群聊消息数（绿=正常/黄=偏低/红=异常低）</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">👤 关键人活跃度</div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>张产品</span><span style="color:var(--green)">活跃</span></div><div style="height:6px;background:#f0f0f0;border-radius:3px"><div style="width:85%;height:100%;background:var(--green);border-radius:3px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>王研发</span><span style="color:var(--yellow)">偏低 ⚠️</span></div><div style="height:6px;background:#f0f0f0;border-radius:3px"><div style="width:35%;height:100%;background:var(--yellow);border-radius:3px"></div></div><div style="font-size:11px;color:var(--text-secondary);margin-top:2px">已5天未发言</div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>李架构师</span><span style="color:var(--green)">活跃</span></div><div style="height:6px;background:#f0f0f0;border-radius:3px"><div style="width:70%;height:100%;background:var(--green);border-radius:3px"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === NEW: 行云数据集成 === -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-header">🚀 行云部署状态 <span class="tag-new">新集成</span></div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>服务名称</th><th>当前版本</th><th>环境</th><th>最后部署</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>payment-service</td><td>v2.3.1</td><td>预发</td><td>07-18 14:30</td><td><span class="badge badge-green">正常</span></td></tr>
+          <tr><td>auth-service</td><td>v1.8.0</td><td>预发</td><td>07-15 09:00</td><td><span class="badge badge-yellow">待更新</span></td></tr>
+          <tr><td>push-service</td><td>v3.1.2</td><td>生产</td><td>07-17 16:00</td><td><span class="badge badge-green">正常</span></td></tr>
+          <tr><td>dashboard-service</td><td>v2.0.5</td><td>预发</td><td>07-12 11:00</td><td><span class="badge badge-yellow">待更新</span></td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:8px">💡 行云部署数据已集成到体温预警和协作摩擦诊断功能。2个服务待更新，可能影响相关需求交付。</div>
+    </div>
+  </div>
+
+  <!-- Alert list -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-header">🔔 实时预警</div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:#fff2f0;border-radius:6px">
+          <span class="notif-dot" style="background:var(--red)"></span>
+          <span style="flex:1"><strong>🔴 高风险：</strong>「用户权限改造」变更频率异常 — 近3天4次变更</span>
+          <span style="font-size:12px;color:var(--text-secondary)">10分钟前</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:#fffbe6;border-radius:6px">
+          <span class="notif-dot warn"></span>
+          <span style="flex:1"><strong>🟡 关注：</strong>「支付流程优化」研发沉默5天 | 行云：auth-service待更新</span>
+          <span style="font-size:12px;color:var(--text-secondary)">1小时前</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 6: 协作摩擦诊断 ==================== -->
+<div class="page" id="page6">
+  <div class="card" style="margin-bottom:20px"><div class="card-header">📊 协作健康报告 — 迭代 #12 <span style="font-size:12px;color:var(--text-secondary)">7/1-7/18</span></div></div>
+
+  <div class="card" style="margin-bottom:20px"><div class="card-body">
+    <h3 style="margin-bottom:12px">1️⃣ 需求类型分析</h3>
+    <table>
+      <thead><tr><th>需求类型</th><th>平均讨论轮次</th><th>平均变更次数</th><th>评审通过率</th><th>诊断</th></tr></thead>
+      <tbody>
+        <tr><td>体验优化类</td><td>3.2轮</td><td>0.8次</td><td>85%</td><td><span class="badge badge-green">正常</span></td></tr>
+        <tr style="background:#fffbe6"><td><strong>多系统对接类</strong></td><td><strong>6.5轮</strong></td><td><strong>2.3次</strong></td><td><strong>40%</strong></td><td><span class="badge badge-red">异常高</span></td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:12px;padding:12px;background:#fff2f0;border-radius:6px;font-size:13px">
+      <strong>🔍 诊断：</strong>多系统对接类需求变更次数是其他类型的3倍。建议增加技术预审环节。<br>
+      <strong>💡 建议：</strong>正式评审前先拉各系统负责人做15分钟技术可行性对齐。历史数据显示可减少60%返工。
+    </div>
+  </div></div>
+
+  <div class="card" style="margin-bottom:20px"><div class="card-body">
+    <h3 style="margin-bottom:12px">2️⃣ 环节耗时分析</h3>
+    <table>
+      <thead><tr><th>环节</th><th>平均耗时</th><th>行业基准</th><th>偏差</th><th>诊断</th></tr></thead>
+      <tbody>
+        <tr style="background:#fffbe6"><td><strong>需求评审→技术方案</strong></td><td><strong>5.8天</strong></td><td><strong>3.0天</strong></td><td><strong>+93%</strong></td><td><span class="badge badge-red">严重瓶颈</span></td></tr>
+        <tr><td>开发→测试通过</td><td>3.2天</td><td>3.5天</td><td>-9%</td><td><span class="badge badge-green">正常</span></td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:12px;padding:12px;background:#fffbe6;border-radius:6px;font-size:13px">
+      <strong>🔍 诊断：</strong>「需求评审→技术方案」耗时超基准93%。评审后行动项不清晰，研发等待PM补充信息。<br>
+      <strong>💡 建议：</strong>评审会结束时输出 Action Items & Owner & DDL。
+    </div>
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <h3 style="margin-bottom:12px">3️⃣ 角色协作效率 <span class="tag-new">含行云数据</span></h3>
+    <table>
+      <thead><tr><th>协作角色对</th><th>响应中位数</th><th>信息对齐次数</th><th>返工率</th><th>行云关联</th><th>诊断</th></tr></thead>
+      <tbody>
+        <tr><td>张产品 ↔ 王研发</td><td>4.2h</td><td>2.5次/需求</td><td>30%</td><td>auth-service待更新</td><td><span class="badge badge-yellow">需改善</span></td></tr>
+        <tr><td>张产品 ↔ 李架构师</td><td>1.5h</td><td>1.2次/需求</td><td>10%</td><td>正常</td><td><span class="badge badge-green">高效</span></td></tr>
+      </tbody>
+    </table>
+  </div></div>
+</div>
+
+<!-- ==================== PAGE 7: 自动迭代复盘 ==================== -->
+<div class="page" id="page7">
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <span style="font-size:18px">📋 迭代复盘报告 — 迭代 #12</span>
+      <span style="font-size:13px;color:var(--text-secondary);margin-left:12px">AI自动生成 · 待PM审阅</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px"><div class="card-header">1️⃣ 计划 vs 实际交付</div><div class="card-body">
+    <table>
+      <thead><tr><th>需求</th><th>计划</th><th>实际</th><th>偏差</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>用户登录流程优化</td><td>7/15</td><td>7/14</td><td>-1天</td><td><span class="badge badge-green">✅ 提前</span></td></tr>
+        <tr><td>消息推送模块</td><td>7/18</td><td>7/17</td><td>-1天</td><td><span class="badge badge-green">✅ 提前</span></td></tr>
+        <tr style="background:#fffbe6"><td><strong>支付流程优化</strong></td><td><strong>7/16</strong></td><td><strong>卡在技术方案</strong></td><td><strong>+4天+</strong></td><td><span class="badge badge-red">⚠️ Delay</span></td></tr>
+        <tr style="background:#fff2f0"><td><strong>用户权限改造</strong></td><td><strong>7/15</strong></td><td><strong>仍在评审</strong></td><td><strong>+5天+</strong></td><td><span class="badge badge-red">⚠️ Delay</span></td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:16px;display:flex;gap:40px">
+      <div><span style="font-size:24px;font-weight:700">60%</span><br><span style="font-size:12px;color:var(--text-secondary)">准时率（3/5已交付）</span></div>
+      <div><span style="font-size:24px;font-weight:700">2个</span><br><span style="font-size:12px;color:var(--text-secondary)">Delay</span></div>
+      <div><span style="font-size:24px;font-weight:700;color:var(--red)">+4.5天</span><br><span style="font-size:12px;color:var(--text-secondary)">平均Delay天数</span></div>
+    </div>
+  </div></div>
+
+  <div class="card" style="margin-bottom:20px"><div class="card-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div><h4 style="color:var(--green);margin-bottom:12px">👍 做得好</h4>
+        <ol style="font-size:13px;line-height:2">
+          <li><strong>技术方案产出提速20%</strong></li>
+          <li><strong>P0 Bug=0，回归覆盖率95%</strong></li>
+          <li><strong>群聊响应速度提升15%</strong></li>
+        </ol>
+      </div>
+      <div><h4 style="color:var(--red);margin-bottom:12px">🔧 需改善</h4>
+        <ol style="font-size:13px;line-height:2">
+          <li><strong>多系统需求增加技术预审</strong></li>
+          <li><strong>评审后Action Items需明确化</strong></li>
+          <li><strong>需求范围管控需强化</strong></li>
+        </ol>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ==================== PAGE 8: 设置 ==================== -->
+<div class="page" id="page8">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card"><div class="card-header">🔗 数据源管理</div><div class="card-body">
+      <div class="setup-step"><div class="setup-step-num">1</div><div class="setup-step-content"><h4>京me群聊</h4><p>自动同步需求相关群聊消息。<span class="badge badge-green">✅ 已连接</span> · 12个群</p></div></div>
+      <div class="setup-step"><div class="setup-step-num">2</div><div class="setup-step-content"><h4>京me会议纪要</h4><p>自动拉取AI纪要。<span class="badge badge-green">✅ 已连接</span> · 本迭代5次</p></div></div>
+      <div class="setup-step"><div class="setup-step-num">3</div><div class="setup-step-content"><h4>PRD文档</h4><p>监控文档版本更新 · 支持手动上传。<span class="badge badge-green">✅ 已连接</span> · 3个文档</p></div></div>
+      <div class="setup-step"><div class="setup-step-num">4</div><div class="setup-step-content"><h4>TAPD/Jira <span class="badge badge-gray">可选</span></h4><p>关联工单数据。<button class="btn btn-sm btn-primary" style="margin-top:8px">连接TAPD</button></p></div></div>
+      <div class="setup-step"><div class="setup-step-num">5</div><div class="setup-step-content"><h4>行云部署 <span class="tag-new">新</span></h4><p>集成部署状态到体温预警和协作诊断。<button class="btn btn-sm btn-primary" style="margin-top:8px">连接行云</button></p></div></div>
+    </div></div>
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card"><div class="card-header">⚙️ 预警规则</div><div class="card-body">
+        <div style="margin-bottom:12px"><label>沉默阈值</label><select><option>5天无新消息</option></select></div>
+        <div style="margin-bottom:12px"><label>变更异常阈值</label><select><option>3天内变更超3次</option></select></div>
+        <div style="margin-bottom:12px"><label>推送渠道</label><label style="display:flex;align-items:center;gap:4px;font-weight:400"><input type="checkbox" checked>京me Bot</label></div>
+      </div></div>
+      <div class="card"><div class="card-header">📊 Token消耗</div><div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div><div class="stat-label">本月Token</div><div style="font-size:20px;font-weight:700">487,200</div></div>
+          <div><div class="stat-label">成功率</div><div style="font-size:20px;font-weight:700;color:var(--green)">98.8%</div></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /.main -->
+
+<!-- Proto Tab Switcher -->
+<div class="proto-tabs">
+  <button class="active" onclick="switchPage('page1')">P1 全景·需求展开</button>
+  <button onclick="switchPage('page3')">P3 AI预演室</button>
+  <button onclick="switchPage('page4')">P4 共识检测</button>
+  <button onclick="switchPage('page5')">P5 体温看板</button>
+  <button onclick="switchPage('page6')">P6 协作诊断</button>
+  <button onclick="switchPage('page7')">P7 复盘报告</button>
+  <button onclick="switchPage('page8')">P8 设置</button>
+</div>
+</div>
+
+<script>
+function switchPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  document.querySelectorAll('.proto-tabs button').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.proto-tabs button[onclick*="${pageId}"]`)?.classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// === NEW: Demand expand/collapse ===
+function toggleDemand(row, detailId) {
+  const detail = document.getElementById(detailId);
+  const isOpen = detail.classList.contains('show');
+
+  // Close all
+  document.querySelectorAll('.detail-panel').forEach(p => p.classList.remove('show'));
+  document.querySelectorAll('.demand-row').forEach(r => r.classList.remove('expanded'));
+
+  if (!isOpen) {
+    detail.classList.add('show');
+    row.classList.add('expanded');
+    // Hide guidance box
+    const gb = document.getElementById('guidanceBox');
+    if (gb) gb.style.display = 'none';
+  } else {
+    // Show guidance if nothing selected
+    const gb = document.getElementById('guidanceBox');
+    if (gb) gb.style.display = 'block';
+  }
+}
+</script>
+
+</body>
+</html>
